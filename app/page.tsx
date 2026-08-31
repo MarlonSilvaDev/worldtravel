@@ -9,19 +9,22 @@ import { Compass, Sparkles, ShieldCheck, HeartHandshake, Award } from "lucide-re
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<string>("home");
+  const [selectedCountryId, setSelectedCountryId] = useState<number>(1);
 
-  // Tab transition variants
+  // Tab transition variants with smooth, slow cinematic curves
   const pageVariants = {
-    initial: { opacity: 0, x: 20 },
+    initial: { opacity: 0, y: 20, filter: "blur(4px)" },
     animate: {
       opacity: 1,
-      x: 0,
-      transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
+      y: 0,
+      filter: "blur(0px)",
+      transition: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
     },
     exit: {
       opacity: 0,
-      x: -20,
-      transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+      y: -15,
+      filter: "blur(2px)",
+      transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
     },
   };
 
@@ -46,7 +49,12 @@ export default function Home() {
               exit="exit"
               className="flex-1 flex flex-col"
             >
-              <Hero onExploreDestinations={() => setActiveTab("destinations")} />
+              <Hero
+                onExploreDestinations={(countryId) => {
+                  if (countryId) setSelectedCountryId(countryId);
+                  setActiveTab("destinations");
+                }}
+              />
             </motion.div>
           )}
 
@@ -59,7 +67,7 @@ export default function Home() {
               exit="exit"
               className="flex-1 flex flex-col"
             >
-              <DestinationView />
+              <DestinationView key={selectedCountryId} initialCountryId={selectedCountryId} />
             </motion.div>
           )}
 

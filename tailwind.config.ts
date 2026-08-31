@@ -14,8 +14,8 @@ const config: Config = {
         "text-primary": "#F5F3EF",
         "text-muted": "#9CA3AF",
         accent: {
-          DEFAULT: "#E0A458",
-          hover: "#F0B96E",
+          DEFAULT: "#fd9029",
+          hover: "#d38c45",
         },
         success: "#4ADE80",
         border: "rgba(245, 243, 239, 0.12)",
@@ -56,10 +56,10 @@ const config: Config = {
         sm: "0 1px 2px rgba(0, 0, 0, 0.24)",
         md: "0 4px 12px rgba(0, 0, 0, 0.32)",
         lg: "0 12px 32px rgba(0, 0, 0, 0.4)",
-        "glow-accent": "0 0 24px rgba(224, 164, 88, 0.35)",
+        "glow-accent": "0 0 24px rgba(253, 144, 41, 0.38)",
       },
       transitionTimingFunction: {
-        default: "cubic-bezier(0.22, 1, 0.36, 1)",
+        default: "cubic-bezier(0.16, 1, 0.3, 1)",
       },
       transitionDuration: {
         fast: "150ms",

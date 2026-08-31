@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <defs>
-    <linearGradient id="gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F0B96E" />
-      <stop offset="100%" stop-color="#E0A458" />
+    <linearGradient id="light-orange-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFB870" />
+      <stop offset="100%" stop-color="#FFA048" />
     </linearGradient>
     <radialGradient id="bg-grad" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#1A2129" />
@@ -11,7 +11,7 @@
   </defs>
 
   <!-- Background rounded squircle -->
-  <rect width="32" height="32" rx="8" fill="url(#bg-grad)" stroke="#E0A458" stroke-opacity="0.3" stroke-width="1"/>
+  <rect width="32" height="32" rx="8" fill="url(#bg-grad)" stroke="#FFA048" stroke-opacity="0.4" stroke-width="1"/>
 
   <!-- Stylized Compass / World Sphere / Travel Compass -->
   <g transform="translate(16, 16)">
@@ -21,13 +21,13 @@
     <line x1="-9" y1="0" x2="9" y2="0" stroke="#F5F3EF" stroke-opacity="0.2" stroke-width="0.9"/>
     
     <!-- Dynamic Travel Flight Arc -->
-    <path d="M-8,5 C-4,-8 5,-8 8,-2" fill="none" stroke="url(#gold-grad)" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M-8,5 C-4,-8 5,-8 8,-2" fill="none" stroke="url(#light-orange-grad)" stroke-width="1.8" stroke-linecap="round"/>
     
     <!-- Stylized Compass Needle / Airplane silhouette -->
-    <polygon points="0,-9 2.5,-3 0,-1.5 -2.5,-3" fill="url(#gold-grad)"/>
+    <polygon points="0,-9 2.5,-3 0,-1.5 -2.5,-3" fill="url(#light-orange-grad)"/>
     <polygon points="0,9 2,3 0,1.5 -2,3" fill="#F5F3EF" fill-opacity="0.6"/>
 
     <!-- Center Point Accent -->
-    <circle r="1.5" fill="#F0B96E"/>
+    <circle r="1.5" fill="#FFB870"/>
   </g>
 </svg>

@@ -2,19 +2,20 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Compass, Sparkles, MapPin } from "lucide-react";
+import { ArrowRight, Compass, Sparkles, MapPin, Eye } from "lucide-react";
 import { destinations } from "@/data/destinations";
 import Carousel from "./Carousel";
 import SearchBar from "./SearchBar";
 
 export interface HeroProps {
-  onExploreDestinations?: () => void;
+  onExploreDestinations?: (countryId?: number) => void;
 }
 
 export const Hero: React.FC<HeroProps> = ({ onExploreDestinations }) => {
   const [activeDestIndex, setActiveDestIndex] = useState(0);
   const [isSearchMode, setIsSearchMode] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   const currentDest = destinations[activeDestIndex] || destinations[0];
   const featuredLandmark = currentDest.landmarks[0];
@@ -26,6 +27,13 @@ export const Hero: React.FC<HeroProps> = ({ onExploreDestinations }) => {
     const x = (clientX - left) / width - 0.5;
     const y = (clientY - top) / height - 0.5;
     setMousePos({ x, y });
+  };
+
+  const handleTriggerDestination = (countryId: number) => {
+    setIsTransitioning(true);
+    setTimeout(() => {
+      onExploreDestinations?.(countryId);
+    }, 380);
   };
 
   // Title words stagger animation
@@ -43,9 +51,13 @@ export const Hero: React.FC<HeroProps> = ({ onExploreDestinations }) => {
           <motion.div
             key={currentDest.id}
             initial={{ opacity: 0, scale: 1.05 }}
-            animate={{ opacity: 0.35, scale: 1 }}
+            animate={{
+              opacity: isTransitioning ? 0.9 : 0.75,
+              scale: isTransitioning ? 1.08 : 1,
+              filter: isTransitioning ? "blur(3px)" : "blur(0px)",
+            }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.8, ease: "easeInOut" }}
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
             className="absolute inset-0 bg-cover bg-center"
             style={{
               backgroundImage: `url('${featuredLandmark?.image}')`,
@@ -54,21 +66,25 @@ export const Hero: React.FC<HeroProps> = ({ onExploreDestinations }) => {
         </AnimatePresence>
 
         {/* Ambient gradients */}
-        <div className="absolute inset-0 bg-gradient-to-t from-bg-base via-bg-base/70 to-bg-base/40" />
-        <div className="absolute inset-0 bg-radial-gradient from-accent/10 via-transparent to-transparent opacity-50" />
+        <div className="absolute inset-0 bg-gradient-to-t from-bg-base via-bg-base/50 to-bg-base/25" />
+        <div className="absolute inset-0 bg-radial-gradient from-accent/10 via-transparent to-transparent opacity-60" />
       </div>
 
       {/* Main Content Area */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full flex-1 flex flex-col justify-center py-8">
+      <div className={`relative ${isSearchMode ? "z-40" : "z-20"} max-w-7xl mx-auto w-full flex-1 flex flex-col justify-center py-8`}>
         <AnimatePresence mode="wait">
           {!isSearchMode ? (
             /* Standard Hero View */
             <motion.div
               key="hero-standard"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 25 }}
+              animate={{
+                opacity: isTransitioning ? 0 : 1,
+                y: isTransitioning ? -20 : 0,
+                scale: isTransitioning ? 0.98 : 1,
+              }}
               exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
             >
               {/* Left Column: Headline & CTA */}
@@ -131,21 +147,22 @@ export const Hero: React.FC<HeroProps> = ({ onExploreDestinations }) => {
                   </button>
 
                   <button
-                    onClick={onExploreDestinations}
-                    className="px-6 py-4 rounded-full bg-bg-elevated/70 hover:bg-bg-elevated text-text-primary border border-white/[0.1] hover:border-white/[0.25] text-sm font-semibold transition-all duration-200 flex items-center gap-2"
+                    onClick={() => handleTriggerDestination(currentDest.id)}
+                    className="px-6 py-4 rounded-full bg-bg-elevated/70 hover:bg-bg-elevated text-text-primary border border-white/[0.1] hover:border-accent/40 text-sm font-semibold transition-all duration-200 flex items-center gap-2 group hover:scale-105"
                   >
-                    <Compass className="w-4 h-4 text-accent" />
-                    <span>View Destinations</span>
+                    <Compass className="w-4 h-4 text-accent transition-transform group-hover:rotate-45 duration-300" />
+                    <span>View Destinations ({destinations.length})</span>
                   </button>
                 </motion.div>
               </div>
 
-              {/* Right Column: Lateral Card with Parallax */}
+              {/* Right Column: Interactive Hero Lateral Card with Zoom Click Transition */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.3, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="lg:col-span-5 relative"
+                className="lg:col-span-5 relative cursor-pointer"
+                onClick={() => handleTriggerDestination(currentDest.id)}
               >
                 <motion.div
                   style={{
@@ -154,18 +171,28 @@ export const Hero: React.FC<HeroProps> = ({ onExploreDestinations }) => {
                     rotateX: -mousePos.y * 8,
                     rotateY: mousePos.x * 8,
                   }}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.98 }}
                   transition={{ type: "spring", stiffness: 200, damping: 25 }}
-                  className="relative rounded-3xl overflow-hidden bg-bg-elevated border border-white/[0.14] shadow-2xl p-3 sm:p-4 group"
+                  className="relative rounded-3xl p-2.5 sm:p-3 bg-bg-elevated/70 backdrop-blur-xl border border-black/12 shadow-2xl group transition-all duration-300 hover:border-accent/60 hover:shadow-glow-accent"
                 >
-                  {/* Destination Main Card Image */}
-                  <div className="relative h-80 sm:h-96 w-full rounded-2xl overflow-hidden">
+                  {/* Destination Main Card Image Frame */}
+                  <div className="relative h-80 sm:h-96 w-full rounded-2xl overflow-hidden border border-black/12">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={featuredLandmark?.image}
                       alt={featuredLandmark?.name}
-                      className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                      className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-bg-base/90 via-bg-base/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-bg-base/95 via-bg-base/30 to-transparent" />
+
+                    {/* Floating Hover Indicator */}
+                    <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent text-bg-base text-xs font-bold shadow-glow-accent">
+                        <Eye className="w-3.5 h-3.5" />
+                        Explore {currentDest.country} →
+                      </span>
+                    </div>
 
                     {/* Card Content Overlay */}
                     <div className="absolute bottom-4 left-4 right-4 text-left">
@@ -173,7 +200,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreDestinations }) => {
                         <MapPin className="w-3 h-3" />
                         {currentDest.country}
                       </span>
-                      <h3 className="font-display text-2xl font-bold text-text-primary">
+                      <h3 className="font-display text-2xl font-bold text-text-primary group-hover:text-accent transition-colors">
                         {featuredLandmark?.name}
                       </h3>
                       <p className="text-text-muted text-xs line-clamp-2 mt-1">
@@ -206,7 +233,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreDestinations }) => {
 
                 <button
                   onClick={() => setIsSearchMode(false)}
-                  className="text-xs text-text-muted hover:text-text-primary px-3 py-1.5 rounded-full border border-white/[0.1] hover:border-white/[0.25] transition-colors"
+                  className="text-xs text-text-muted hover:text-text-primary px-3.5 py-1.5 rounded-xs sm:rounded-sm border border-black/12 hover:border-white/20 bg-bg-elevated/70 transition-colors shadow-sm"
                 >
                   ← Back to Overview
                 </button>

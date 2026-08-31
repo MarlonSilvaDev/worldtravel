@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Destination } from "@/data/destinations";
@@ -16,27 +16,50 @@ export const Carousel: React.FC<CarouselProps> = ({
   activeIndex,
   onSelect,
 }) => {
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
   const handlePrev = () => {
-    onSelect((activeIndex - 1 + destinations.length) % destinations.length);
+    const nextIdx = (activeIndex - 1 + destinations.length) % destinations.length;
+    onSelect(nextIdx);
   };
 
   const handleNext = () => {
-    onSelect((activeIndex + 1) % destinations.length);
+    const nextIdx = (activeIndex + 1) % destinations.length;
+    onSelect(nextIdx);
   };
 
+  // Keep active thumbnail visible inside container without shifting the window
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      const container = scrollContainerRef.current;
+      const activeEl = container.children[activeIndex] as HTMLElement;
+      if (activeEl) {
+        const scrollTarget =
+          activeEl.offsetLeft - container.clientWidth / 2 + activeEl.clientWidth / 2;
+        container.scrollTo({
+          left: Math.max(0, scrollTarget),
+          behavior: "smooth",
+        });
+      }
+    }
+  }, [activeIndex]);
+
   return (
-    <div className="flex items-center gap-3">
-      {/* Navigation arrows */}
+    <div className="flex items-center gap-4 sm:gap-6 w-full sm:w-auto justify-between sm:justify-end">
+      {/* Navigation arrows - Left */}
       <button
         onClick={handlePrev}
         aria-label="Previous destination"
-        className="w-8 h-8 rounded-full bg-bg-elevated/70 border border-white/[0.1] hover:border-accent/50 flex items-center justify-center text-text-primary hover:text-accent transition-colors"
+        className="w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-bg-elevated/80 border border-black/12 hover:border-accent/60 flex items-center justify-center text-text-primary hover:text-accent transition-all duration-200 shrink-0 hover:bg-bg-elevated active:scale-95 shadow-sm"
       >
-        <ChevronLeft className="w-4 h-4" />
+        <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
       </button>
 
-      {/* Thumbnails Container */}
-      <div className="flex items-center gap-3 overflow-x-auto py-2 px-1 scrollbar-none">
+      {/* Thumbnails Container with increased spacing */}
+      <div
+        ref={scrollContainerRef}
+        className="flex items-center gap-3.5 sm:gap-4 overflow-x-auto py-2.5 px-2 max-w-[300px] sm:max-w-[460px] md:max-w-[540px] scrollbar-none scroll-smooth"
+      >
         {destinations.map((dest, idx) => {
           const isActive = idx === activeIndex;
           const previewImg =
@@ -47,36 +70,39 @@ export const Carousel: React.FC<CarouselProps> = ({
             <motion.button
               key={dest.id}
               onClick={() => onSelect(idx)}
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.95 }}
-              className={`relative group rounded-xl overflow-hidden cursor-pointer transition-all duration-300 focus:outline-none ${
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.96 }}
+              className={`relative group rounded-xs sm:rounded-sm cursor-pointer transition-all duration-300 focus:outline-none shrink-0 border border-black/12 shadow-sm overflow-hidden ${
                 isActive
-                  ? "ring-2 ring-accent ring-offset-2 ring-offset-bg-base shadow-glow-accent scale-105"
-                  : "opacity-60 hover:opacity-100 ring-1 ring-white/[0.1]"
-              } w-16 h-16 sm:w-20 sm:h-20 shrink-0`}
+                  ? "!border-accent shadow-glow-accent scale-105"
+                  : "opacity-70 hover:opacity-100 hover:border-white/20"
+              } w-16 h-16 sm:w-20 sm:h-20`}
             >
-              {/* Thumbnail Image */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewImg}
-                alt={dest.country}
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-bg-base/90 via-transparent to-transparent" />
-              <span className="absolute bottom-1 left-1.5 right-1.5 text-[10px] sm:text-xs font-semibold text-text-primary truncate block text-left">
-                {dest.country}
-              </span>
+              {/* Thumbnail Image Container */}
+              <div className="relative w-full h-full">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={previewImg}
+                  alt={dest.country}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-bg-base/95 via-bg-base/20 to-transparent" />
+                <span className="absolute bottom-1 left-1.5 right-1.5 text-[10px] sm:text-xs font-semibold text-text-primary truncate block text-left">
+                  {dest.country}
+                </span>
+              </div>
             </motion.button>
           );
         })}
       </div>
 
+      {/* Navigation arrows - Right */}
       <button
         onClick={handleNext}
         aria-label="Next destination"
-        className="w-8 h-8 rounded-full bg-bg-elevated/70 border border-white/[0.1] hover:border-accent/50 flex items-center justify-center text-text-primary hover:text-accent transition-colors"
+        className="w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-bg-elevated/80 border border-black/12 hover:border-accent/60 flex items-center justify-center text-text-primary hover:text-accent transition-all duration-200 shrink-0 hover:bg-bg-elevated active:scale-95 shadow-sm"
       >
-        <ChevronRight className="w-4 h-4" />
+        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
       </button>
     </div>
   );
