@@ -59,10 +59,17 @@ export const DestinationView: React.FC<DestinationViewProps> = ({
       const container = countryNavRef.current;
       const activeBtn = container.children[currentDestinationIndex] as HTMLElement;
       if (activeBtn) {
-        const scrollTarget =
-          activeBtn.offsetLeft - container.clientWidth / 2 + activeBtn.clientWidth / 2;
+        const containerRect = container.getBoundingClientRect();
+        const elRect = activeBtn.getBoundingClientRect();
+        const currentScrollLeft = container.scrollLeft;
+        const targetScrollLeft =
+          currentScrollLeft +
+          (elRect.left - containerRect.left) -
+          container.clientWidth / 2 +
+          elRect.width / 2;
+
         container.scrollTo({
-          left: Math.max(0, scrollTarget),
+          left: Math.max(0, targetScrollLeft),
           behavior: "smooth",
         });
       }
@@ -120,13 +127,13 @@ export const DestinationView: React.FC<DestinationViewProps> = ({
           </div>
 
           {/* ============================================================ */}
-          {/* Fixed Country Names Carousel with Navigation Controls        */}
+          {/* Country Names Carousel with Navigation Controls              */}
           {/* ============================================================ */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="flex items-center gap-2 bg-bg-elevated/90 p-1.5 rounded-full border border-black/12 shadow-lg max-w-full overflow-hidden shrink-0 self-start lg:self-center"
+            className="w-full lg:w-auto flex items-center justify-between gap-1.5 sm:gap-2 bg-bg-elevated/90 p-1.5 rounded-full border border-black/12 shadow-lg overflow-hidden shrink-0 self-stretch lg:self-center"
           >
             {/* Prev Country Button */}
             <button
@@ -137,10 +144,10 @@ export const DestinationView: React.FC<DestinationViewProps> = ({
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            {/* Scrollable / Swipeable Country Chips */}
+            {/* Scrollable / Swipeable Country Chips (Full width on mobile) */}
             <div
               ref={countryNavRef}
-              className="flex items-center gap-1.5 overflow-x-auto scrollbar-none scroll-smooth px-1 max-w-[240px] sm:max-w-[360px] md:max-w-[460px]"
+              className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto scrollbar-none scroll-smooth px-1"
             >
               {destinations.map((dest) => {
                 const isSelected = dest.id === selectedCountryId;

@@ -28,16 +28,23 @@ export const Carousel: React.FC<CarouselProps> = ({
     onSelect(nextIdx);
   };
 
-  // Keep active thumbnail visible inside container without shifting the window
+  // Keep active thumbnail centered in scroll view reliably
   useEffect(() => {
     if (scrollContainerRef.current) {
       const container = scrollContainerRef.current;
       const activeEl = container.children[activeIndex] as HTMLElement;
       if (activeEl) {
-        const scrollTarget =
-          activeEl.offsetLeft - container.clientWidth / 2 + activeEl.clientWidth / 2;
+        const containerRect = container.getBoundingClientRect();
+        const elRect = activeEl.getBoundingClientRect();
+        const currentScrollLeft = container.scrollLeft;
+        const targetScrollLeft =
+          currentScrollLeft +
+          (elRect.left - containerRect.left) -
+          container.clientWidth / 2 +
+          elRect.width / 2;
+
         container.scrollTo({
-          left: Math.max(0, scrollTarget),
+          left: Math.max(0, targetScrollLeft),
           behavior: "smooth",
         });
       }
